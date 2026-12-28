@@ -2,6 +2,11 @@ package cl.familia.casaenforma;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.os.Build;
+import android.view.View;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
@@ -24,10 +29,12 @@ public class MainActivity extends Activity {
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
     s.setMediaPlaybackRequiresUserGesture(false);
+    web.addJavascriptInterface(new Bridge(), "App");
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-        if (!r.getUrl().toString().equals(BASE + "app.js")) return null;
-        try { return new WebResourceResponse("text/javascript", "utf-8", getAssets().open("app.js")); }
+        String u = r.getUrl().toString();
+        if (!u.equals(BASE + "app.js") && !u.equals(BASE + "fig.js")) return null;
+        try { return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(u.substring(BASE.length()))); }
         catch (IOException e) { return null; }
       }
       @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
@@ -61,6 +68,38 @@ public class MainActivity extends Activity {
       while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
       web.loadDataWithBaseURL(BASE, out.toString("UTF-8"), "text/html", "utf-8", null);
     } catch (IOException e) { throw new RuntimeException(e); }
+  }
+
+  class Bridge {
+    @JavascriptInterface public boolean isDark() {
+      return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+    @JavascriptInterface public void bars(final String color, final boolean dark) {
+      runOnUiThread(new Runnable() { public void run() {
+        try {
+          int c = Color.parseColor(color);
+          getWindow().setStatusBarColor(c);
+          getWindow().setNavigationBarColor(c);
+          getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | 0x10);
+        } catch (Exception e) { }
+      }});
+    }
+    @JavascriptInterface public void water(String name, int every, int from, int to) {
+      if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+        requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 2);
+      Water.prefs(MainActivity.this).edit().putString("name", name).putInt("every", Math.max(1, every)).putInt("from", from).putInt("to", to).putBoolean("on", true).apply();
+      Water.schedule(MainActivity.this);
+    }
+    @JavascriptInterface public void waterDone(String day) { Water.prefs(MainActivity.this).edit().putString("done", day).apply(); }
+    @JavascriptInterface public void waterOff() {
+      Water.prefs(MainActivity.this).edit().putBoolean("on", false).apply();
+      Water.schedule(MainActivity.this);
+    }
+  }
+
+  @Override public void onConfigurationChanged(Configuration c) {
+    super.onConfigurationChanged(c);
+    web.evaluateJavascript("window.theme&&window.theme()", null);
   }
 
   @Override protected void onSaveInstanceState(Bundle b) {
