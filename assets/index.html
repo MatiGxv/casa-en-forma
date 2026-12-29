@@ -26,7 +26,11 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:4px}header h1{font
 .card{background:linear-gradient(170deg,color-mix(in srgb,var(--a) 9%,var(--card)),var(--card))}
 .hero{text-align:left;color:var(--fg);padding:12px;border-color:#8d6a2e;background:linear-gradient(170deg,color-mix(in srgb,var(--a) 22%,var(--card)),var(--card))}.hero b.hname{font-size:19px;display:block}.hero b{font-size:inherit;display:inline}
 .badge,.chip{padding:3px 12px;border-radius:12px;border:1px solid #b98a35;background:#201433;color:#ffd58a;font-weight:700}
-.stage{height:210px;margin:10px 0;border-radius:18px;overflow:hidden;display:flex;justify-content:center;border:1px solid rgba(255,213,138,.35)}.stage canvas{height:100%;aspect-ratio:1}.stage.big{height:320px}
+.stage{height:210px;margin:10px 0;border-radius:18px;overflow:hidden;display:flex;justify-content:center;border:1px solid rgba(255,213,138,.35)}.stage .avatar{height:100%;aspect-ratio:2/3}.stage.big{height:230px}.preview{position:sticky;top:0;z-index:3}
+.breathe{animation:breathe 3.2s ease-in-out infinite}@keyframes breathe{50%{transform:translateY(-2.5px) scaleY(1.012)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.aura{transform-origin:100px 160px;animation:aura 2.4s ease-in-out infinite}@keyframes aura{50%{opacity:.55;transform:scale(1.05)}}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.opts button{padding:8px 12px}.ph0{overflow:hidden;flex:0 0 48px}.ph0 .avatar{width:100%;height:100%;display:block}.ph0 .breathe,.ph0 .blink{animation:none}
 .stage.noche{background:radial-gradient(circle at 80% 18%,#fff6d6 0 14px,transparent 15px),radial-gradient(ellipse at 50% 105%,#6f55d8,transparent 60%),linear-gradient(#171040,#2d1f63)}
 .stage.fogata{background:radial-gradient(ellipse at 15% 95%,#ffb347,#e2552c 18%,transparent 42%),linear-gradient(#1c0f14,#4a2418)}
 .stage.aurora{background:linear-gradient(115deg,transparent 25%,rgba(80,255,190,.45) 45%,rgba(150,110,255,.4) 62%,transparent 80%),linear-gradient(#071226,#14304a)}
@@ -44,4 +48,4 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:4px}header h1{font
 #drawer.open{visibility:visible}#drawer.open>.shade{opacity:1}#drawer.open #panel{transform:none}.who{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:19px}
 .prof{display:flex;gap:12px;align-items:center;width:100%;margin-top:8px;text-align:left;color:inherit}.prof.on{color:#fff}.prof img,.ph0{width:48px;height:48px;border-radius:50%;background:#2d1f63;border:2px solid #b98a35;text-align:center;line-height:44px}.prof small{display:block;opacity:.75}hr{border:0;border-top:1px solid var(--line);margin:14px 0 0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:8;padding:8px 18px;border-radius:99px;background:#201433;color:#ffd58a;border:1px solid #b98a35;font-weight:700;white-space:nowrap}
-</style></head><body><div id="app"></div><nav id="nav"></nav><div id="player" hidden></div><div id="drawer"><div class="shade" data-a="closemenu"></div><div id="panel"></div></div><div id="sheet" hidden></div><div id="toast" hidden></div><script src="fig.js"></script><script src="rpg.js"></script><script src="app.js"></script></body></html>
+</style></head><body><div id="app"></div><nav id="nav"></nav><div id="player" hidden></div><div id="drawer"><div class="shade" data-a="closemenu"></div><div id="panel"></div></div><div id="sheet" hidden></div><div id="toast" hidden></div><script src="fig.js"></script><script src="avatar.js"></script><script src="rpg.js"></script><script src="app.js"></script></body></html>

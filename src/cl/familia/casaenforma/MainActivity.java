@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         String u = r.getUrl().toString();
-        if (!u.equals(BASE + "app.js") && !u.equals(BASE + "fig.js") && !u.equals(BASE + "rpg.js")) return null;
+        if (!u.equals(BASE + "app.js") && !u.equals(BASE + "fig.js") && !u.equals(BASE + "rpg.js") && !u.equals(BASE + "avatar.js")) return null;
         try { return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(u.substring(BASE.length()))); }
         catch (IOException e) { return null; }
       }
