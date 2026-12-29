@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         String u = r.getUrl().toString();
-        if (!u.equals(BASE + "app.js") && !u.equals(BASE + "fig.js")) return null;
+        if (!u.equals(BASE + "app.js") && !u.equals(BASE + "fig.js") && !u.equals(BASE + "rpg.js")) return null;
         try { return new WebResourceResponse("text/javascript", "utf-8", getAssets().open(u.substring(BASE.length()))); }
         catch (IOException e) { return null; }
       }
@@ -91,6 +91,17 @@ public class MainActivity extends Activity {
       Water.schedule(MainActivity.this);
     }
     @JavascriptInterface public void waterDone(String day) { Water.prefs(MainActivity.this).edit().putString("done", day).apply(); }
+    @JavascriptInterface public void daily(String name, int hour) {
+      if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+        requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 2);
+      Water.prefs(MainActivity.this).edit().putString("dname", name).putInt("hour", hour).putBoolean("daily", true).apply();
+      Water.scheduleDaily(MainActivity.this);
+    }
+    @JavascriptInterface public void dailyDone(String day) { Water.prefs(MainActivity.this).edit().putString("ddone", day).apply(); }
+    @JavascriptInterface public void dailyOff() {
+      Water.prefs(MainActivity.this).edit().putBoolean("daily", false).apply();
+      Water.scheduleDaily(MainActivity.this);
+    }
     @JavascriptInterface public void waterOff() {
       Water.prefs(MainActivity.this).edit().putBoolean("on", false).apply();
       Water.schedule(MainActivity.this);
